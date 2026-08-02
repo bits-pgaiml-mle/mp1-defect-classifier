@@ -18,13 +18,14 @@
 | Local clone + Git identity (WILP email) | Done | Commits attributed to BITS mail |
 | Project layout (Taxila-aligned) | Done | `data/ validation/ features/ training/ serving/ monitoring/` |
 | Virtual environment + `requirements.txt` | Done | Local `.venv` used for verification |
-| README with architecture + run steps | Done | Root `README.md` |
+| README + USAGE (Option A / Option B) | Done | Root `README.md`, `USAGE.md` |
 
 ### Week 1 / M2 — data pipeline
 
 | Item | Status | Evidence |
 |------|--------|----------|
-| Synthetic image dataset generation | Done | `data/generate_data.py` → `data/raw/images/{ok,defective}` + manifest |
+| Multi-source prepare | Done | `synthetic` / `casting` / `surface` / `all` via `data/prepare_dataset.py` |
+| Synthetic image dataset generation | Done | `data/generate_data.py` (used by prepare) |
 | Immutable raw data folder | Done | `data/raw/` not overwritten by feature step |
 | Schema validation (Pandera) | Done | `validation/validate_data.py` |
 | File-level image checks | Done | Missing/corrupt/size/mode checks |
@@ -33,7 +34,8 @@
 | Offline feature store (SQLite) | Done | `feature_store/feature_store.db` |
 | Feature schema contract | Done | `data/feature_schema.json` |
 | Basic augmentation contract | Done | flip for train; documented in `augmentation_contract.json` |
-| Dataset versioning (DVC / Git tag) | Done | `dvc.yaml` + `week1-data-v1`; see `docs/DVC.md` |
+| Option A runner | Done | `scripts/run_m2_pipeline.py`, `scripts/run_train.py` |
+| Dataset versioning (DVC / Git tag) | **Done** | `dvc.yaml` + `week1-data-v1`; see `docs/DVC.md` |
 
 ### Later weeks (ahead of schedule — implemented as Taxila stubs/working paths)
 
@@ -43,58 +45,39 @@
 | Week 3 | M4 | Working baseline | `serving/api.py` — FastAPI `/health`, `/predict` |
 | Week 4 | M5 | Working baseline | `monitoring/logger.py`, `check_drift.py`, drift report |
 
-These can still be deepened later; core Week 1 focus remains data versioning + polish.
-
 ### Process / collaboration
 
 | Item | Status |
 |------|--------|
-| Scaffold PR merged to `main` | Done |
-| Taxila-alignment PR merged to `main` | Done |
+| Scaffold + Taxila + data-source + DVC PRs merged to `main` | Done |
 | Teams group for coordination | Done (BITS mail) |
-| Flavor confirmed on course spreadsheet as **only** Flavor B | Confirm with group |
+| Flavor confirmed on course spreadsheet | Confirm with group |
 
 ---
 
-## Pending for Week 1 (M1 foundations + M2 milestone)
+## Pending for Week 1 (process / report — code done)
 
-### Still open — complete these to close Week 1
-
-1. **Dataset versioning (required by brief)**
-   - Initialize DVC **or** create an explicit Git tag for the raw dataset snapshot (e.g. `data-v0.1-week1`).
-   - Document how a teammate restores that version.
-2. **Week-1 verification checklist on a clean machine**
+1. **Week-1 verification checklist on a clean machine**
    - Fresh clone → `venv` → `pip install -r requirements.txt`
-   - Run:
-     ```bash
-     python data/generate_data.py
-     python validation/validate_data.py
-     python features/build_features.py
-     ```
-   - Capture screenshot / log snippet for the report.
-3. **Short Week-1 design note in the course report**
-   - Why synthetic casting-like images
+   - Option A: `python scripts/run_m2_pipeline.py`
+   - Or Option B: prepare → validate → features
+   - Capture screenshot / log snippet for the report
+2. **Short Week-1 design note in the course report**
+   - Why synthetic + optional casting/surface sources
    - What schema/stat checks were chosen
    - Why shared `image_features.py` (avoid train–serve skew)
-4. **Group process**
-   - Confirm Flavor B is the single selected flavor (do not submit A/C).
-   - Add member names/roles in README Team section.
-   - Agree owners for Week-2 experiment write-up.
-
-### Optional Week-1 polish (nice to have)
-
-- Replace synthetic images with Kaggle casting dataset (keep same contracts).
-- Add a one-command `scripts/run_m2_pipeline.py` wrapper (ETA repo already has a similar pattern).
-- Tighten class-balance / PSI thresholds with justification in the report.
+   - How DVC snapshots all sources (`docs/DVC.md`)
+3. **Group process**
+   - Confirm Flavor B is the single selected flavor (do not submit A/C) if B is the submission choice
+   - Add member names/roles in README Team section
 
 ---
 
-## Suggested next actions (this week)
+## Suggested next actions
 
 | Priority | Action | Owner |
 |----------|--------|-------|
-| P0 | DVC init + first data version **or** Git tag `data-v0.1-week1` | TBD |
-| P0 | Confirm Flavor B on Moodle/spreadsheet | Group |
+| P0 | Confirm selected flavor on Moodle/spreadsheet | Group |
 | P1 | Fill README Team section | Group |
 | P1 | Save Week-1 run logs/screenshots into `reports/` | TBD |
 | P2 | Start formal report outline (course-page deliverable) | TBD |
@@ -106,7 +89,7 @@ These can still be deepened later; core Week 1 focus remains data versioning + p
 | Milestone | Expectation |
 |-----------|-------------|
 | Day 1–2 | Flavor + repo — **done** |
-| End of Week 1 | Ingest + validate + features + **dataset version tagged** — **almost done** (versioning pending) |
+| End of Week 1 | Ingest + validate + features + **dataset version tagged** — **done** (process notes remain) |
 | End of Week 2 | ≥2 tracked experiments + model choice justification |
 | End of Week 3 | Packaged model + tested REST API |
 | End of Week 4 / Day 28 | Monitoring, drift, retrain design, report + ≤10 min voiceover demo |

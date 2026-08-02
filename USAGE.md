@@ -27,6 +27,13 @@ pip install -r requirements.txt
 
 Run all commands from the **repo root**.
 
+### Execution options
+
+| Path | Best for | Commands |
+|------|----------|----------|
+| **Option A** | Quick full run | `python scripts/run_m2_pipeline.py` then `python scripts/run_train.py` |
+| **Option B** | Learn / debug each stage | prepare → validate → features → train → serve → drift |
+
 ### 1.1b Data source: synthetic / casting / surface / all
 
 ```powershell
@@ -36,7 +43,7 @@ python data/prepare_dataset.py --source surface
 python data/prepare_dataset.py --source all
 ```
 
-Or set `configs/data_source.yaml`. Drop Casting and/or Surface-defect images under `data/external/kaggle/` — see that folder’s README. `run_m2_pipeline.py` calls `prepare_dataset.py`.
+Or set `configs/data_source.yaml`. Drop Casting and/or Surface-defect images under `data/external/kaggle/` — see that folder’s README. Option A’s `run_m2_pipeline.py` calls `prepare_dataset.py`.
 
 ### 1.2 Option A — easiest (recommended)
 
@@ -57,10 +64,10 @@ uvicorn serving.api:app --reload --port 8000
 python monitoring/check_drift.py
 ```
 
-Sample image predict (after API is up; adjust path to a generated image):
+Sample image predict (after API is up; path depends on prepare — synthetic names look like this):
 
 ```powershell
-curl -X POST http://127.0.0.1:8000/predict -F "file=@data/raw/images/defective/defective_0001.png"
+curl -X POST http://127.0.0.1:8000/predict -F "file=@data/raw/images/defective/synthetic_defective_0000.png"
 ```
 
 - Swagger: http://127.0.0.1:8000/docs  
@@ -135,7 +142,7 @@ Drift:
 ### 2.3 Option B — step by step on Colab
 
 ```python
-!python data/generate_data.py
+!python data/prepare_dataset.py --source synthetic
 !python validation/validate_data.py
 !python features/build_features.py
 !python training/train.py
@@ -153,7 +160,7 @@ Possible with background + ngrok; **not required**. Prefer TestClient for demos.
 
 | Stage | Option A | Option B |
 |-------|----------|----------|
-| M2 data | `scripts/run_m2_pipeline.py` | generate → validate → features |
+| M2 data | `scripts/run_m2_pipeline.py` | prepare → validate → features |
 | M3 train | `scripts/run_train.py` (includes M2) | `training/train.py` |
 | M4 serve | uvicorn / TestClient | same |
 | M5 drift | `monitoring/check_drift.py` | same |
