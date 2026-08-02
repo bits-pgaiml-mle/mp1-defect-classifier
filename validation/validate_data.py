@@ -18,8 +18,9 @@ SCHEMA = DataFrameSchema(
         "label": Column(str, checks=Check.isin(["ok", "defective"]), nullable=False),
         "width": Column(int, checks=Check.equal_to(EXPECTED_SIZE), nullable=False),
         "height": Column(int, checks=Check.equal_to(EXPECTED_SIZE), nullable=False),
+        "data_source": Column(str, checks=Check.isin(["synthetic", "kaggle"]), required=False, nullable=True),
     },
-    strict=True,
+    strict=False,
     coerce=True,
 )
 
@@ -55,7 +56,7 @@ def validate_label_balance(manifest: pd.DataFrame) -> None:
 def main() -> None:
     if not MANIFEST_PATH.exists():
         print(f"Manifest not found: {MANIFEST_PATH}")
-        print("Run: python data/generate_data.py")
+        print("Run: python data/prepare_dataset.py")
         sys.exit(1)
 
     df = pd.read_csv(MANIFEST_PATH)

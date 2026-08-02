@@ -11,3 +11,4 @@ python-multipart>=0.0.9
 joblib>=1.3
 requests>=2.31
 dvc>=3.40
+PyYAML>=6.0

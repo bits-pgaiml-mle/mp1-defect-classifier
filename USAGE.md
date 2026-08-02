@@ -27,6 +27,16 @@ pip install -r requirements.txt
 
 Run all commands from the **repo root**.
 
+### 1.1b Data source: synthetic / Kaggle / both
+
+```powershell
+python data/prepare_dataset.py --source synthetic
+python data/prepare_dataset.py --source kaggle
+python data/prepare_dataset.py --source both
+```
+
+Or set `configs/data_source.yaml`. Drop real casting images under `data/external/kaggle/casting/{ok,defective}/` — see that folder’s README. `run_m2_pipeline.py` calls `prepare_dataset.py`.
+
 ### 1.2 Option A — easiest (recommended)
 
 ```powershell
@@ -58,7 +68,7 @@ curl -X POST http://127.0.0.1:8000/predict -F "file=@data/raw/images/defective/d
 ### 1.3 Option B — step by step
 
 ```powershell
-python data/generate_data.py
+python data/prepare_dataset.py --source synthetic
 python validation/validate_data.py
 python features/build_features.py
 python training/train.py
@@ -68,7 +78,7 @@ python monitoring/check_drift.py
 
 | Step | Entry file |
 |------|------------|
-| Generate images | `data/generate_data.py` |
+| Prepare data | `data/prepare_dataset.py` (`--source synthetic\|kaggle\|both`) |
 | Validate | `validation/validate_data.py` |
 | Features | `features/build_features.py` |
 | Train | `training/train.py` |

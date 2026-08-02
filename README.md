@@ -12,7 +12,7 @@ See **[reports/PROCESS_UPDATES.md](reports/PROCESS_UPDATES.md)** for progress ti
 ## Architecture (Taxila-aligned)
 
 ```text
-data/generate_data.py
+data/prepare_dataset.py  (--source synthetic | kaggle | both)
         |
         v
 data/raw/images + manifest.csv   (immutable raw)
@@ -39,10 +39,12 @@ monitoring/check_drift.py        (lighting-shift PSI + retrain trigger)
 
 ```text
 mp1-defect-classifier/
+├── configs/data_source.yaml
 ├── data/
+│   ├── prepare_dataset.py
 │   ├── generate_data.py
 │   ├── raw/images/{ok,defective}/
-│   ├── processed/
+│   ├── external/kaggle/
 │   ├── feature_schema.json          # train/serve contract
 │   └── augmentation_contract.json
 ├── validation/validate_data.py      # Pandera (M2 ELS)
@@ -77,10 +79,18 @@ uvicorn serving.api:app --reload --port 8000
 python monitoring/check_drift.py
 ```
 
+### Data source switch
+
+```bash
+python data/prepare_dataset.py --source synthetic   # default
+python data/prepare_dataset.py --source kaggle
+python data/prepare_dataset.py --source both
+```
+
 ### Local — Option B (step by step)
 
 ```bash
-python data/generate_data.py
+python data/prepare_dataset.py --source synthetic
 python validation/validate_data.py
 python features/build_features.py
 python training/train.py

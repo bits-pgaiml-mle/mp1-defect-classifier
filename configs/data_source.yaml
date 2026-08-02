@@ -1,0 +1,16 @@
+data_source: synthetic
+
+kaggle:
+  images_root: data/external/kaggle/casting
+  ok_subdir: ok
+  defective_subdir: defective
+  max_per_class: 200
+
+synthetic:
+  n_per_class: 100
+  image_size: 64
+  seed: 42
+
+both:
+  synthetic_per_class: 50
+  kaggle_per_class: 150
