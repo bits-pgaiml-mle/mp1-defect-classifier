@@ -223,10 +223,13 @@ data/raw/*.csv
 data/processed/*
 !data/processed/.gitkeep
 !data/raw/.gitkeep
-models/*.pt
-models/*.pth
-models/*.joblib
-!models/.gitkeep
+data/feature_schema.json
+data/augmentation_contract.json
+feature_store/*.db
+!feature_store/.gitkeep
+model_store/*
+!model_store/.gitkeep
+models/
 monitoring/logs/*.csv
 !monitoring/logs/.gitkeep
 mlruns/
