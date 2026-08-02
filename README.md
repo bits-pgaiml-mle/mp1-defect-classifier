@@ -5,6 +5,10 @@
 
 Aligned with Taxila QuickBite tutorial + M2 ELS reliable data pipeline patterns, adapted for vision data.
 
+## Process status
+
+See **[reports/PROCESS_UPDATES.md](reports/PROCESS_UPDATES.md)** for progress till now and Week 1 (M1/M2) pending items.
+
 ## Architecture (Taxila-aligned)
 
 ```text
