@@ -33,7 +33,7 @@
 | Offline feature store (SQLite) | Done | `feature_store/feature_store.db` |
 | Feature schema contract | Done | `data/feature_schema.json` |
 | Basic augmentation contract | Done | flip for train; documented in `augmentation_contract.json` |
-| Dataset versioning (DVC / Git tag) | Pending | See below |
+| Dataset versioning (DVC / Git tag) | Done | `dvc.yaml` + `week1-data-v1`; see `docs/DVC.md` |
 
 ### Later weeks (ahead of schedule — implemented as Taxila stubs/working paths)
 

@@ -1,0 +1,36 @@
+schema: '2.0'
+stages:
+  snapshot_datasets:
+    cmd: python scripts/snapshot_datasets.py
+    deps:
+    - path: configs/data_source.yaml
+      hash: md5
+      md5: 55103059f124a2a9162bedd434e50cdd
+      size: 556
+    - path: data/generate_data.py
+      hash: md5
+      md5: bde1cc907a91c624b7b2f5a592146e98
+      size: 2157
+    - path: data/prepare_dataset.py
+      hash: md5
+      md5: 2a77cdf257c0dd235617f1a8ddd49184
+      size: 6304
+    - path: scripts/snapshot_datasets.py
+      hash: md5
+      md5: cf40406dac6c9b508f16b0c578d401fe
+      size: 1501
+    outs:
+    - path: data/raw/images
+      hash: md5
+      md5: 70d93fa5ec7b9fbfaa8af65c8cea420e.dir
+      size: 1698702
+      nfiles: 200
+    - path: data/raw/manifest.csv
+      hash: md5
+      md5: e0fd7c03d0680bb480e091d7228f267c
+      size: 16846
+    - path: data/versions
+      hash: md5
+      md5: 3b94ea68e21e1170fc6120e5e99c5c9c.dir
+      size: 3770241
+      nfiles: 444
