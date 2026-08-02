@@ -12,7 +12,7 @@ See **[reports/PROCESS_UPDATES.md](reports/PROCESS_UPDATES.md)** for progress ti
 ## Architecture (Taxila-aligned)
 
 ```text
-data/prepare_dataset.py  (--source synthetic | kaggle | both)
+data/prepare_dataset.py  (--source synthetic | casting | surface | all)
         |
         v
 data/raw/images + manifest.csv   (immutable raw)
@@ -83,8 +83,9 @@ python monitoring/check_drift.py
 
 ```bash
 python data/prepare_dataset.py --source synthetic   # default
-python data/prepare_dataset.py --source kaggle
-python data/prepare_dataset.py --source both
+python data/prepare_dataset.py --source casting     # Casting Product Image (Kaggle)
+python data/prepare_dataset.py --source surface     # Surface defect / crack datasets
+python data/prepare_dataset.py --source all
 ```
 
 ### Local — Option B (step by step)

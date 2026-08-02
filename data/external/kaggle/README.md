@@ -1,30 +1,45 @@
-# External / Kaggle data drop zone (Flavor B)
+# External data drop zone (Flavor B)
 
 ## Modes (`configs/data_source.yaml` or `--source`)
 
-| Mode | What it does |
-|------|----------------|
-| `synthetic` | Generated casting-like PNGs only (default) |
-| `kaggle` | Copy/resize images from `data/external/kaggle/casting/{ok,defective}` |
-| `both` | Mix synthetic + Kaggle images into one manifest |
+| Mode | Dataset |
+|------|---------|
+| `synthetic` | Generated casting-like PNGs (default) |
+| `casting` | [Casting Product Image Data for Quality Inspection](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) |
+| `surface` | Surface defect / crack detection (e.g. [Surface Crack Detection](https://www.kaggle.com/datasets/arunrk7/surface-crack-detection); also works with NEU/GC10-style folders) |
+| `all` | Mix of synthetic + casting + surface |
 
-## How to use real Kaggle data
+Aliases: `kaggle` → `casting`, `both` → `all`.
 
-1. Download [Casting Product Image Data for Quality Inspection](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) (or similar ok/defective folders).
-2. Place resized-ready images under:
-   - `data/external/kaggle/casting/ok/`
-   - `data/external/kaggle/casting/defective/`
-3. Set in `configs/data_source.yaml`:
+## Folder layout after download
 
-```yaml
-data_source: kaggle
+**Casting** → `data/external/kaggle/casting/`
+
+```text
+casting/
+  ok/          # or map via casting.ok_subdir
+  defective/
 ```
 
-or run:
+Typical Kaggle layout uses `train/ok`, `train/defective` — either flatten into `ok`/`defective` or set `ok_subdir` / `defective_subdir` in config.
+
+**Surface** → `data/external/kaggle/surface/`
+
+```text
+surface/
+  Negative/    # ok (no crack) — default for arunrk7/surface-crack-detection
+  Positive/    # defective
+```
+
+Adjust `surface.ok_subdir` / `surface.defective_subdir` if your extract uses `Normal`/`Defect` or similar.
+
+## Commands
 
 ```bash
-python data/prepare_dataset.py --source kaggle
-python data/prepare_dataset.py --source both
+python data/prepare_dataset.py --source synthetic
+python data/prepare_dataset.py --source casting
+python data/prepare_dataset.py --source surface
+python data/prepare_dataset.py --source all
 ```
 
-If the external folders are empty, a small demo set is created automatically so the pipeline still runs.
+If external folders are empty, a small demo set is created so the pipeline still runs.

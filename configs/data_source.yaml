@@ -1,16 +1,25 @@
 data_source: synthetic
 
-kaggle:
-  images_root: data/external/kaggle/casting
-  ok_subdir: ok
-  defective_subdir: defective
-  max_per_class: 200
-
 synthetic:
   n_per_class: 100
   image_size: 64
   seed: 42
 
-both:
-  synthetic_per_class: 50
-  kaggle_per_class: 150
+casting:
+  kaggle_ref: ravirajsinh45/real-life-industrial-dataset-of-casting-product
+  images_root: data/external/kaggle/casting
+  ok_subdir: ok
+  defective_subdir: defective
+  max_per_class: 200
+
+surface:
+  kaggle_ref: arunrk7/surface-crack-detection
+  images_root: data/external/kaggle/surface
+  ok_subdir: Negative
+  defective_subdir: Positive
+  max_per_class: 200
+
+all:
+  synthetic_per_class: 40
+  casting_per_class: 80
+  surface_per_class: 80

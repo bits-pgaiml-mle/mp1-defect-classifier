@@ -18,7 +18,12 @@ SCHEMA = DataFrameSchema(
         "label": Column(str, checks=Check.isin(["ok", "defective"]), nullable=False),
         "width": Column(int, checks=Check.equal_to(EXPECTED_SIZE), nullable=False),
         "height": Column(int, checks=Check.equal_to(EXPECTED_SIZE), nullable=False),
-        "data_source": Column(str, checks=Check.isin(["synthetic", "kaggle"]), required=False, nullable=True),
+        "data_source": Column(
+            str,
+            checks=Check.isin(["synthetic", "casting", "surface", "kaggle"]),
+            required=False,
+            nullable=True,
+        ),
     },
     strict=False,
     coerce=True,

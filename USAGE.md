@@ -27,15 +27,16 @@ pip install -r requirements.txt
 
 Run all commands from the **repo root**.
 
-### 1.1b Data source: synthetic / Kaggle / both
+### 1.1b Data source: synthetic / casting / surface / all
 
 ```powershell
 python data/prepare_dataset.py --source synthetic
-python data/prepare_dataset.py --source kaggle
-python data/prepare_dataset.py --source both
+python data/prepare_dataset.py --source casting
+python data/prepare_dataset.py --source surface
+python data/prepare_dataset.py --source all
 ```
 
-Or set `configs/data_source.yaml`. Drop real casting images under `data/external/kaggle/casting/{ok,defective}/` — see that folder’s README. `run_m2_pipeline.py` calls `prepare_dataset.py`.
+Or set `configs/data_source.yaml`. Drop Casting and/or Surface-defect images under `data/external/kaggle/` — see that folder’s README. `run_m2_pipeline.py` calls `prepare_dataset.py`.
 
 ### 1.2 Option A — easiest (recommended)
 
@@ -78,7 +79,7 @@ python monitoring/check_drift.py
 
 | Step | Entry file |
 |------|------------|
-| Prepare data | `data/prepare_dataset.py` (`--source synthetic\|kaggle\|both`) |
+| Prepare data | `data/prepare_dataset.py` (`--source synthetic\|casting\|surface\|all`) |
 | Validate | `validation/validate_data.py` |
 | Features | `features/build_features.py` |
 | Train | `training/train.py` |
