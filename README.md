@@ -56,6 +56,9 @@ mp1-defect-classifier/
 ├── monitoring/
 │   ├── logger.py
 │   └── check_drift.py
+├── scripts/
+│   ├── run_m2_pipeline.py           # Option A: Week 1 / M2
+│   └── run_train.py                 # Option A: M2 + M3
 ├── reports/
 ├── docker/Dockerfile
 └── requirements.txt
@@ -70,34 +73,34 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Week 1 / M2 pipeline (Taxila order)
+## Run (same approach as Flavor A)
+
+### Option A — easiest (recommended)
+
+```bash
+python scripts/run_m2_pipeline.py
+python scripts/run_train.py
+uvicorn serving.api:app --reload --port 8000
+python monitoring/check_drift.py
+```
+
+### Option B — step by step
 
 ```bash
 python data/generate_data.py
 python validation/validate_data.py
 python features/build_features.py
-```
-
-## Week 2 / M3 — experiments
-
-```bash
 python training/train.py
-mlflow ui
-```
-
-## Week 3 / M4 — serve
-
-```bash
 uvicorn serving.api:app --reload --port 8000
+python monitoring/check_drift.py
 ```
 
 Swagger UI: http://127.0.0.1:8000/docs
 
-## Week 4 / M5 — monitoring
+Optional MLflow UI:
 
 ```bash
-python monitoring/logger.py
-python monitoring/check_drift.py
+mlflow ui
 ```
 
 ## Design notes (for report)
