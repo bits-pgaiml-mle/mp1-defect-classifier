@@ -64,18 +64,11 @@ mp1-defect-classifier/
 └── requirements.txt
 ```
 
-## Setup
+## Usage (local + Colab)
 
-```bash
-cd mp1-defect-classifier
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
+Full instructions (Option A / Option B, local and Google Colab): **[USAGE.md](USAGE.md)**
 
-## Run (same approach as Flavor A)
-
-### Option A — easiest (recommended)
+### Local — Option A (quick)
 
 ```bash
 python scripts/run_m2_pipeline.py
@@ -84,7 +77,7 @@ uvicorn serving.api:app --reload --port 8000
 python monitoring/check_drift.py
 ```
 
-### Option B — step by step
+### Local — Option B (step by step)
 
 ```bash
 python data/generate_data.py
@@ -95,13 +88,19 @@ uvicorn serving.api:app --reload --port 8000
 python monitoring/check_drift.py
 ```
 
-Swagger UI: http://127.0.0.1:8000/docs
+Swagger: http://127.0.0.1:8000/docs
 
-Optional MLflow UI:
+### Colab (CPU; T4 optional)
 
-```bash
-mlflow ui
+```python
+!git clone https://github.com/bits-pgaiml-mle/mp1-defect-classifier.git
+%cd mp1-defect-classifier
+!pip install -q -r requirements.txt
+!python scripts/run_m2_pipeline.py
+!python scripts/run_train.py
 ```
+
+Use `fastapi.testclient.TestClient` for image `/predict` on Colab (details in USAGE.md).
 
 ## Design notes (for report)
 
