@@ -113,6 +113,16 @@ Swagger: http://127.0.0.1:8000/docs
 
 Use `fastapi.testclient.TestClient` for image `/predict` on Colab (details in USAGE.md).
 
+## Dataset versioning (DVC)
+
+All modes (`synthetic`, `casting`, `surface`, `all`) are snapshotted under `data/versions/` and tracked with DVC. Details: **[docs/DVC.md](docs/DVC.md)**.
+
+```bash
+dvc repro
+dvc push
+git tag week1-data-v1
+```
+
 ## Design notes (for report)
 
 1. Raw images under `data/raw` are immutable after generation (M2 ELS rule).
