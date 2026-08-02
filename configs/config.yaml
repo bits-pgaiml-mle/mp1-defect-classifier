@@ -1,0 +1,33 @@
+project:
+  name: mp1-defect-classifier
+  flavor: B
+  course: PCAM ZC412
+  target: label
+  classes:
+    - ok
+    - defective
+
+data:
+  raw_dir: data/raw/images
+  manifest_path: data/raw/manifest.csv
+  processed_dir: data/processed
+  sample_size_per_class: 100
+  image_size: 64
+  random_seed: 42
+
+training:
+  test_size: 0.2
+  models:
+    - simple_cnn
+    - transfer_learning_resnet18
+  mlflow_experiment: defect-classifier
+
+serving:
+  host: 0.0.0.0
+  port: 8000
+  model_path: models/best_model.pt
+
+monitoring:
+  prediction_log: monitoring/logs/predictions.csv
+  drift_report: reports/drift_report.md
+  accuracy_retrain_threshold: 0.85

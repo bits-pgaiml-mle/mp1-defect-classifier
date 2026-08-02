@@ -216,3 +216,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project artifacts
+data/raw/images/
+data/raw/*.csv
+data/processed/*
+!data/processed/.gitkeep
+!data/raw/.gitkeep
+models/*.pt
+models/*.pth
+models/*.joblib
+!models/.gitkeep
+monitoring/logs/*.csv
+!monitoring/logs/.gitkeep
+mlruns/
+mlartifacts/
+.dvc/cache/
+*.dvc.tmp
+.DS_Store
