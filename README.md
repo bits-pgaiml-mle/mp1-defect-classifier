@@ -1,39 +1,59 @@
 # mp1-defect-classifier
 
-**BITS Pilani WILP · PGAIML · PCAM ZC412 Machine Learning Engineering**  
-**Mini-Project-1 · Flavor B — Image-Based Defect / Quality Classifier**
+**BITS Pilani WILP · PGAIML · PCAM ZC412 / PCAMZG412**  
+**Mini-Project-1 · Flavor B — Image Defect / Quality Classifier**
 
-End-to-end vision ML pipeline: image ingest → validation & preprocessing → tracked experiments → REST inference API → monitoring / drift / retraining design.
+Aligned with Taxila QuickBite tutorial + M2 ELS reliable data pipeline patterns, adapted for vision data.
 
-## Architecture
+## Architecture (Taxila-aligned)
 
 ```text
-raw images + manifest.csv
-      |
-      v
-  validate  ----->  preprocess/split  ----->  train/test manifests (DVC)
-                         |
-                         v
-                   train + MLflow  ----->  models/best_model.pt
-                         |
-                         v
-                      FastAPI  ----->  POST /predict (image upload)
-                         |
-                         v
-                    monitoring  ----->  logs + drift report + retrain trigger
+data/generate_data.py
+        |
+        v
+data/raw/images + manifest.csv   (immutable raw)
+        |
+        v
+validation/validate_data.py      (Pandera schema + file + statistical checks)
+        |
+        v
+features/build_features.py       (shared image features + augmentation)
+        |                         -> feature_store/feature_store.db
+        |                         -> data/feature_schema.json
+        v
+training/train.py                (MLflow: LogisticRegression vs HistGradientBoosting)
+        |
+        v
+serving/api.py                   (FastAPI image upload; same feature extractor)
+        |
+        v
+monitoring/logger.py
+monitoring/check_drift.py        (lighting-shift PSI + retrain trigger)
 ```
 
 ## Repository layout
 
 ```text
 mp1-defect-classifier/
-├── configs/config.yaml
-├── data/raw/images/{ok,defective}/
-├── data/processed/
-├── src/data|features|training|serving|monitoring/
-├── models/  monitoring/logs/  notebooks/  reports/
+├── data/
+│   ├── generate_data.py
+│   ├── raw/images/{ok,defective}/
+│   ├── processed/
+│   ├── feature_schema.json          # train/serve contract
+│   └── augmentation_contract.json
+├── validation/validate_data.py      # Pandera (M2 ELS)
+├── features/
+│   ├── image_features.py            # shared extractor (no train-serve skew)
+│   └── build_features.py            # SQLite offline feature store
+├── feature_store/feature_store.db
+├── training/train.py                # MLflow experiments
+├── model_store/best_model.joblib
+├── serving/api.py                   # FastAPI + Pydantic
+├── monitoring/
+│   ├── logger.py
+│   └── check_drift.py
+├── reports/
 ├── docker/Dockerfile
-├── scripts/run_week1.py
 └── requirements.txt
 ```
 
@@ -46,26 +66,49 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Week 1 — data pipeline (ready)
+## Week 1 / M2 pipeline (Taxila order)
 
 ```bash
-python scripts/run_week1.py
+python data/generate_data.py
+python validation/validate_data.py
+python features/build_features.py
 ```
 
-## Later weeks (stubs)
+## Week 2 / M3 — experiments
 
-| Week | Module | Focus |
-|------|--------|-------|
-| 2 | M3 | CNN vs transfer learning + MLflow |
-| 3 | M4 | FastAPI image upload inference |
-| 4 | M5 | Lighting/angle drift + retrain trigger |
+```bash
+python training/train.py
+mlflow ui
+```
 
-## Dataset
+## Week 3 / M4 — serve
 
-Starter generates **synthetic casting-like images** (`ok` vs `defective` with dark spots).  
-Optional upgrade: [Casting Product Image Data for Quality Inspection](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) on Kaggle.
+```bash
+uvicorn serving.api:app --reload --port 8000
+```
+
+Swagger UI: http://127.0.0.1:8000/docs
+
+## Week 4 / M5 — monitoring
+
+```bash
+python monitoring/logger.py
+python monitoring/check_drift.py
+```
+
+## Design notes (for report)
+
+1. Raw images under `data/raw` are immutable after generation (M2 ELS rule).
+2. Pandera validates the manifest; additional checks cover missing/corrupt images and class balance.
+3. Features are extracted once in `features/image_features.py` and reused by training and serving.
+4. Offline feature store is SQLite at `feature_store/feature_store.db` (Taxila pattern).
+5. Drift simulation darkens images to mimic lighting shift and computes PSI vs baseline.
+
+## Optional upgrade
+
+Replace synthetic images with [Casting Product Image Data](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) and keep the same validation/feature/train/serve contracts.
 
 ## Team
 
-- Org: [bits-pgaiml-mle](https://github.com/bits-pgaiml-mle)
-- Repo: [mp1-defect-classifier](https://github.com/bits-pgaiml-mle/mp1-defect-classifier)
+- Org: https://github.com/bits-pgaiml-mle
+- Repo: https://github.com/bits-pgaiml-mle/mp1-defect-classifier
