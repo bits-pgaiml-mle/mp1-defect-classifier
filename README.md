@@ -7,7 +7,7 @@ Aligned with Taxila QuickBite tutorial + M2 ELS reliable data pipeline patterns,
 
 ## Process status
 
-See **[reports/PROCESS_UPDATES.md](reports/PROCESS_UPDATES.md)** for progress till now and Week 1 (M1/M2) pending items.
+See **[reports/PROCESS_UPDATES.md](reports/PROCESS_UPDATES.md)** for progress till now and remaining Week-1 process items (team names / spreadsheet / report notes). DVC dataset versioning is **done**.
 
 ## Architecture (Taxila-aligned)
 
@@ -44,7 +44,7 @@ mp1-defect-classifier/
 │   ├── prepare_dataset.py
 │   ├── generate_data.py
 │   ├── raw/images/{ok,defective}/
-│   ├── external/kaggle/
+│   ├── external/kaggle/{casting,surface}/
 │   ├── feature_schema.json          # train/serve contract
 │   └── augmentation_contract.json
 ├── validation/validate_data.py      # Pandera (M2 ELS)
@@ -60,7 +60,11 @@ mp1-defect-classifier/
 │   └── check_drift.py
 ├── scripts/
 │   ├── run_m2_pipeline.py           # Option A: Week 1 / M2
-│   └── run_train.py                 # Option A: M2 + M3
+│   ├── run_train.py                 # Option A: M2 + M3
+│   └── snapshot_datasets.py         # DVC: all data-source snapshots
+├── dvc.yaml / dvc.lock
+├── docs/DVC.md
+├── USAGE.md
 ├── reports/
 ├── docker/Dockerfile
 └── requirements.txt
@@ -70,22 +74,20 @@ mp1-defect-classifier/
 
 Full instructions (Option A / Option B, local and Google Colab): **[USAGE.md](USAGE.md)**
 
-### Local — Option A (quick)
+There are **two execution paths**:
+
+| Path | When to use | Entry |
+|------|-------------|--------|
+| **Option A** | Fastest end-to-end run | `scripts/run_m2_pipeline.py` then `scripts/run_train.py` |
+| **Option B** | Step-by-step / debugging | prepare → validate → features → train → serve |
+
+### Local — Option A (quick, recommended)
 
 ```bash
 python scripts/run_m2_pipeline.py
 python scripts/run_train.py
 uvicorn serving.api:app --reload --port 8000
 python monitoring/check_drift.py
-```
-
-### Data source switch
-
-```bash
-python data/prepare_dataset.py --source synthetic   # default
-python data/prepare_dataset.py --source casting     # Casting Product Image (Kaggle)
-python data/prepare_dataset.py --source surface     # Surface defect / crack datasets
-python data/prepare_dataset.py --source all
 ```
 
 ### Local — Option B (step by step)
@@ -101,7 +103,18 @@ python monitoring/check_drift.py
 
 Swagger: http://127.0.0.1:8000/docs
 
-### Colab (CPU; T4 optional)
+### Data source switch (before Option A or B)
+
+```bash
+python data/prepare_dataset.py --source synthetic   # default
+python data/prepare_dataset.py --source casting     # Casting Product Image (Kaggle)
+python data/prepare_dataset.py --source surface     # Surface defect / crack datasets
+python data/prepare_dataset.py --source all
+```
+
+`scripts/run_m2_pipeline.py` (Option A) already calls `prepare_dataset.py` using the config default. Drop-in layout: `data/external/kaggle/README.md`.
+
+### Colab — Option A (easiest)
 
 ```python
 !git clone https://github.com/bits-pgaiml-mle/mp1-defect-classifier.git
@@ -109,6 +122,15 @@ Swagger: http://127.0.0.1:8000/docs
 !pip install -q -r requirements.txt
 !python scripts/run_m2_pipeline.py
 !python scripts/run_train.py
+```
+
+### Colab — Option B (step by step)
+
+```python
+!python data/prepare_dataset.py --source synthetic
+!python validation/validate_data.py
+!python features/build_features.py
+!python training/train.py
 ```
 
 Use `fastapi.testclient.TestClient` for image `/predict` on Colab (details in USAGE.md).
@@ -125,15 +147,12 @@ git tag week1-data-v1
 
 ## Design notes (for report)
 
-1. Raw images under `data/raw` are immutable after generation (M2 ELS rule).
+1. Raw images under `data/raw` are immutable after prepare (M2 ELS rule).
 2. Pandera validates the manifest; additional checks cover missing/corrupt images and class balance.
 3. Features are extracted once in `features/image_features.py` and reused by training and serving.
 4. Offline feature store is SQLite at `feature_store/feature_store.db` (Taxila pattern).
 5. Drift simulation darkens images to mimic lighting shift and computes PSI vs baseline.
-
-## Optional upgrade
-
-Replace synthetic images with [Casting Product Image Data](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) and keep the same validation/feature/train/serve contracts.
+6. Casting / surface Kaggle folders are first-class `--source` options (not only a later upgrade).
 
 ## Team
 
